@@ -32,7 +32,10 @@ CREATE INDEX IF NOT EXISTS idx_scenes_score ON scenes(score DESC);
 
 
 class DB:
-    def __init__(self, path: str = "data/videx.db"):
+    def __init__(self, path: str | None = None):
+        # ponytail: SQLite on CIFS (NAS) can't lock; keep DB local
+        if path is None:
+            path = str(Path.home() / ".local" / "share" / "videx" / "videx.db")
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row

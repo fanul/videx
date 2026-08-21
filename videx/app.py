@@ -11,7 +11,7 @@ from .indexer import index_video
 
 app = FastAPI(title="videx")
 db = DB()
-UPLOAD_DIR = Path("data/uploads")
+UPLOAD_DIR = Path.home() / ".local" / "share" / "videx" / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 _jobs: dict[int, str] = {}
