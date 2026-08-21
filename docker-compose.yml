@@ -9,6 +9,12 @@ services:
       - /share/nas:/nas:ro
     environment:
       WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      # Vision provider: kalau VISION_API_KEY diset, pakai OpenAI-compatible API
+      # Contoh Gemini: VISION_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/ VISION_MODEL=gemini-1.5-flash
+      VISION_PROVIDER: ${VISION_PROVIDER:-}
+      VISION_API_KEY: ${VISION_API_KEY:-}
+      VISION_BASE_URL: ${VISION_BASE_URL:-}
+      VISION_MODEL: ${VISION_MODEL:-gpt-4o-mini}
     restart: unless-stopped
 
 volumes:

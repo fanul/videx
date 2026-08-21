@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS scenes (
   emotion TEXT,
   emotion_conf REAL,
   score REAL,
+  description TEXT,
   embedding BLOB,   -- numpy float32 bytes; qdrant later
   UNIQUE(video_id, idx)
 );
@@ -41,6 +42,11 @@ class DB:
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
+        # lazy migration for existing DBs
+        cols = {r["name"] for r in self.conn.execute("PRAGMA table_info(scenes)")}
+        if "description" not in cols:
+            self.conn.execute("ALTER TABLE scenes ADD COLUMN description TEXT")
+            self.conn.commit()
 
     def add_video(self, path: str) -> int:
         cur = self.conn.execute(
@@ -59,11 +65,11 @@ class DB:
 
     def add_scene(self, vid: int, s: dict):
         self.conn.execute(
-            """INSERT OR REPLACE INTO scenes(video_id,idx,start,end,transcript,tags,emotion,emotion_conf,score,embedding)
-               VALUES(?,?,?,?,?,?,?,?,?,?)""",
+            """INSERT OR REPLACE INTO scenes(video_id,idx,start,end,transcript,tags,emotion,emotion_conf,score,description,embedding)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
             (vid, s["idx"], s["start"], s["end"], s.get("transcript", ""),
              json.dumps(s.get("tags", [])), s.get("emotion"), s.get("emotion_conf"),
-             s.get("score"), s.get("embedding")))
+             s.get("score"), s.get("description"), s.get("embedding")))
         self.conn.commit()
 
     def list_videos(self):

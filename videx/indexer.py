@@ -41,12 +41,13 @@ def index_video(path: str, db: DB, whisper_model: str | None = None) -> int:
             frame = grab_frame(path, mid)
             va = analyze_frame(frame)
             transcript = text_for_range(segments, sc.start, sc.end)
-            embed_text = transcript or " ".join(t for t, _ in va["tags"])
+            embed_text = transcript or va.get("description") or " ".join(t for t, _ in va["tags"])
             db.add_scene(vid, {
                 "idx": sc.index, "start": sc.start, "end": sc.end,
                 "transcript": transcript,
                 "tags": va["tags"], "emotion": va["emotion"],
                 "emotion_conf": va["emotion_conf"], "score": va["score"],
+                "description": va.get("description", ""),
                 "embedding": _embed_text(embed_text),
             })
         db.set_status(vid, "done", duration=duration)

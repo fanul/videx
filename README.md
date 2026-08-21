@@ -28,7 +28,9 @@ docker compose up --build
 
 1. **scenes** — PySceneDetect `ContentDetector`
 2. **transcript** — whisper `base` (env `WHISPER_MODEL`)
-3. **vision** — CLIP ViT-B/32 zero-shot for tags & emotion; aesthetic score = sharpness+colorfulness+brightness (ponytail heuristic)
+3. **vision** — dua provider, dipilih otomatis:
+   - **API** (default kalau `VISION_API_KEY` ada) — OpenAI-compatible vision model (`gpt-4o-mini`, Gemini, Qwen-VL, dll). Return tags + emotion + score + description dalam satu call. Set `VISION_BASE_URL` / `VISION_MODEL` untuk provider lain.
+   - **Local CLIP** — fallback; ViT-B/32 zero-shot, heuristic aesthetic score.
 4. **storage** — SQLite di `/data/videx.db` (env `VIDEX_DB`); per-scene CLIP text embedding stored as BLOB, ready to bulk-upload to Qdrant when needed
 
 ## API

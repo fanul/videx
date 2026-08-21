@@ -65,6 +65,7 @@ function renderScenes(list){
        <b>#${s.idx}</b> ${s.start.toFixed(1)}–${s.end.toFixed(1)}s
        · score <b>${s.score}</b> · <i>${s.emotion||''}</i>
        <div>${(s.tags||[]).map(t=>`<span class="tag">${t[0]}</span>`).join('')}</div>
+       ${s.description?`<div style="color:#8c8">${s.description}</div>`:''}
        <div style="color:#aaa;margin-top:4px">${s.transcript||''}</div>
        ${s.video_path?`<div style="font-size:11px;color:#666">${s.video_path}</div>`:''}
      </div>`).join('') || 'no scenes';

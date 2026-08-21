@@ -69,6 +69,12 @@ def aesthetic_score(img: Image.Image) -> float:
 
 
 def analyze_frame(img: Image.Image) -> dict:
+    from .provider import use_api, analyze_with_api
+    if use_api():
+        try:
+            return analyze_with_api(img)
+        except Exception:
+            pass  # fall through to local CLIP
     tags = zero_shot(img, TAGS, top=3)
     emotions = zero_shot(img, [f"a {e} scene" for e in EMOTIONS], top=1)
     return {
