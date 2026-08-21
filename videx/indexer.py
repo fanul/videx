@@ -23,7 +23,8 @@ def _embed_text(text: str) -> bytes | None:
     return feat[0].numpy().astype(np.float32).tobytes()
 
 
-def index_video(path: str, db: DB, whisper_model: str = "base") -> int:
+def index_video(path: str, db: DB, whisper_model: str | None = None) -> int:
+    whisper_model = whisper_model or os.environ.get("WHISPER_MODEL", "base")
     vid = db.add_video(path)
     db.set_status(vid, "processing")
     try:

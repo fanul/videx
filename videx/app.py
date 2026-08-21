@@ -1,5 +1,6 @@
 """FastAPI app: upload/index/list/search + static GUI."""
 import asyncio
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, BackgroundTasks, UploadFile
@@ -11,7 +12,7 @@ from .indexer import index_video
 
 app = FastAPI(title="videx")
 db = DB()
-UPLOAD_DIR = Path.home() / ".local" / "share" / "videx" / "uploads"
+UPLOAD_DIR = Path(os.environ.get("VIDEX_UPLOADS") or Path.home() / ".local" / "share" / "videx" / "uploads")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 _jobs: dict[int, str] = {}

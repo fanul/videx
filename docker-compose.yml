@@ -1,0 +1,15 @@
+services:
+  videx:
+    build: .
+    ports:
+      - "8765:8765"
+    volumes:
+      - videx-data:/data
+      # Mount NAS read-only supaya bisa index file di /nas
+      - /share/nas:/nas:ro
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-base}
+    restart: unless-stopped
+
+volumes:
+  videx-data:

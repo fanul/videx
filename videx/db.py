@@ -1,5 +1,6 @@
 """SQLite store for videos + scenes. Vector search deferred to Qdrant."""
 import json
+import os
 import sqlite3
 from pathlib import Path
 
@@ -35,7 +36,7 @@ class DB:
     def __init__(self, path: str | None = None):
         # ponytail: SQLite on CIFS (NAS) can't lock; keep DB local
         if path is None:
-            path = str(Path.home() / ".local" / "share" / "videx" / "videx.db")
+            path = os.environ.get("VIDEX_DB") or str(Path.home() / ".local" / "share" / "videx" / "videx.db")
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
