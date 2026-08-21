@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+opencv-python-headless
+scenedetect[opencv-headless]
+openai-whisper
+open_clip_torch
+pillow
+numpy
+qdrant-client
+pydantic
+python-multipart
+aiofiles

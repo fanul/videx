@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>videx</title>
+<style>
+ body{font-family:system-ui;margin:0;background:#111;color:#eee;display:flex;height:100vh}
+ aside{width:320px;border-right:1px solid #333;padding:12px;overflow:auto}
+ main{flex:1;padding:12px;overflow:auto}
+ .v{padding:6px;border-bottom:1px solid #222;cursor:pointer}
+ .v:hover{background:#1a1a1a}
+ .badge{font-size:11px;padding:2px 6px;border-radius:4px;margin-left:6px}
+ .done{background:#163}.processing{background:#a60}.error{background:#a22}.pending{background:#555}
+ .scene{border:1px solid #2a2a2a;border-radius:6px;padding:8px;margin:6px 0;background:#161616}
+ .tag{background:#234;padding:2px 6px;border-radius:4px;font-size:12px;margin-right:4px}
+ input,button,select{background:#1c1c1c;color:#eee;border:1px solid #333;padding:6px;border-radius:4px}
+ button{cursor:pointer}
+ .row{display:flex;gap:6px;margin-bottom:8px}
+</style></head><body>
+<aside>
+  <h3>videx</h3>
+  <div class="row">
+    <input id="path" placeholder="/share/nas/.../clip.mp4" style="flex:1">
+    <button onclick="indexPath()">Index</button>
+  </div>
+  <div class="row">
+    <input type="file" id="file" accept="video/*">
+    <button onclick="upload()">Upload</button>
+  </div>
+  <div id="videos"></div>
+</aside>
+<main>
+  <div class="row">
+    <input id="q" placeholder="search transcript/tag..." style="flex:1">
+    <select id="emotion"><option value="">emotion</option>
+      <option>happy</option><option>sad</option><option>angry</option><option>calm</option>
+      <option>exciting</option><option>tense</option><option>neutral</option></select>
+    <input id="min" type="number" placeholder="min score" step="0.5" style="width:90px">
+    <button onclick="search()">Search</button>
+  </div>
+  <div id="out">pick a video or search…</div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+async function refresh(){
+  const vs = await (await fetch('/api/videos')).json();
+  $('#videos').innerHTML = vs.map(v =>
+    `<div class="v" onclick="loadScenes(${v.id})">
+       #${v.id} ${v.path.split('/').pop()}
+       <span class="badge ${v.status}">${v.status}</span>
+       <div style="font-size:11px;color:#888">${v.scene_count||0} scenes · ${(v.duration||0).toFixed(1)}s</div>
+     </div>`).join('');
+}
+async function indexPath(){
+  const p = $('#path').value; if(!p) return;
+  await fetch('/api/index?path='+encodeURIComponent(p), {method:'POST'});
+  setTimeout(refresh, 500);
+}
+async function upload(){
+  const f = $('#file').files[0]; if(!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  await fetch('/api/upload', {method:'POST', body: fd});
+  setTimeout(refresh, 500);
+}
+function renderScenes(list){
+  $('#out').innerHTML = list.map(s =>
+    `<div class="scene">
+       <b>#${s.idx}</b> ${s.start.toFixed(1)}–${s.end.toFixed(1)}s
+       · score <b>${s.score}</b> · <i>${s.emotion||''}</i>
+       <div>${(s.tags||[]).map(t=>`<span class="tag">${t[0]}</span>`).join('')}</div>
+       <div style="color:#aaa;margin-top:4px">${s.transcript||''}</div>
+       ${s.video_path?`<div style="font-size:11px;color:#666">${s.video_path}</div>`:''}
+     </div>`).join('') || 'no scenes';
+}
+async function loadScenes(id){
+  renderScenes(await (await fetch(`/api/videos/${id}/scenes`)).json());
+}
+async function search(){
+  const u = `/api/search?q=${encodeURIComponent($('#q').value)}&emotion=${$('#emotion').value}&min_score=${$('#min').value||0}`;
+  renderScenes(await (await fetch(u)).json());
+}
+refresh(); setInterval(refresh, 5000);
+</script>
+</body></html>
